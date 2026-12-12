@@ -9,4 +9,7 @@
 @media(prefers-reduced-motion:reduce){.hp-home *, .hp-home *::before,.hp-home *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 
 
+/* Opaque backing keeps small labels and copy readable over every photograph. */
+.hp-home .hp-heading>.hp-kicker{display:inline-block;background:rgb(227 232 238 / 97%);border:1px solid #899bad;border-radius:5px;padding:7px 12px}
+.hp-home .hp-heading>p{background:rgb(227 232 238 / 97%);border-left:2px solid #8972b5;border-radius:0 6px 6px 0;padding:12px 16px;color:#233342}
 

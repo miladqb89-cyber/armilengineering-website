@@ -60,23 +60,41 @@ export default function Header() {
   useLayoutEffect(() => {
     close();
     let frame;
+    let cancelled = false;
+    let settling;
     let attempts = 0;
     const move = () => {
       const id = location.hash ? decodeURIComponent(location.hash.slice(1)) : "";
       const target = id && document.getElementById(id);
       if (id && !target && attempts++ < 20) { frame = requestAnimationFrame(move); return; }
       if (target) {
-        const top = target.getBoundingClientRect().top + window.scrollY - (header.current?.offsetHeight || 88) - 20;
-        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        window.scrollTo({ top: Math.max(0, top), behavior: reduced || navigationType === "POP" ? "instant" : "smooth" });
-        target.setAttribute("tabindex", "-1");
-        target.focus({ preventScroll: true });
+        const align = () => {
+          if (cancelled) return;
+          const top = target.getBoundingClientRect().top + window.scrollY - (header.current?.offsetHeight || 88) - 20;
+          const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          window.scrollTo({ top: Math.max(0, top), behavior: reduced || navigationType === "POP" ? "instant" : "smooth" });
+          target.setAttribute("tabindex", "-1");
+          target.focus({ preventScroll: true });
+        };
+        // Fonts and images above the destination can change its position when
+        // navigating between pages. Align once that layout is ready.
+        const ready = Array.from(document.images)
+          .filter((image) => !image.complete && Boolean(image.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING))
+          .map((image) => new Promise((resolve) => {
+            image.addEventListener("load", resolve, { once: true });
+            image.addEventListener("error", resolve, { once: true });
+          }));
+        if (document.fonts) ready.push(document.fonts.ready);
+        Promise.race([
+          Promise.all(ready),
+          new Promise((resolve) => { settling = setTimeout(resolve, 1500); }),
+        ]).then(() => { if (!cancelled) frame = requestAnimationFrame(align); });
       } else {
         window.scrollTo({ top: navigationType === "POP" ? (positions.current.get(location.key) || 0) : 0, behavior: "instant" });
       }
     };
     frame = requestAnimationFrame(move);
-    return () => cancelAnimationFrame(frame);
+    return () => { cancelled = true; clearTimeout(settling); cancelAnimationFrame(frame); };
   }, [location.key, location.hash, navigationType]);
 
   useEffect(() => {

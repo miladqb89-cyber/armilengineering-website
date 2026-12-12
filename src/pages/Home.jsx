@@ -1,450 +1,77 @@
-import { motion } from "framer-motion";
-import {
-  ShieldCheck,
-  Wrench,
-  LayoutTemplate,
-  BadgeCheck,
-  MessageCircle,
-  Calculator,
-  ArrowRight,
-  Boxes,
-  Store,
-  SmilePlus,
-  BookOpen,
-  Sparkles,
-  FileText,
-  Package,
-  PenTool,
-} from "lucide-react";
-import { NavLink } from "react-router-dom";
-import { useState } from "react";
-import HomeHeroSlider from "../components/HomeHeroSlider";
-import FloatingChatBox from "../components/FloatingChatBox";
-
-const whyArmil = [
-  {
-    title: "Precision",
-    text: "Every deliverable is developed with clarity, technical accuracy, and practical application in mind.",
-    icon: ShieldCheck,
-  },
-  {
-    title: "Buildability",
-    text: "We focus on solutions that support fabrication, coordination, and real project conditions.",
-    icon: Wrench,
-  },
-  {
-    title: "Coordination",
-    text: "Our workflow supports stronger communication between design, detailing, and project teams.",
-    icon: LayoutTemplate,
-  },
-  {
-    title: "Reliable Support",
-    text: "We provide responsive revisions, updates, and project follow-through when support is needed.",
-    icon: BadgeCheck,
-  },
+import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight, Boxes, Ruler, Layers3, FileCheck2, MessagesSquare, ShieldCheck, LockKeyhole, RotateCcw } from 'lucide-react';
+import HomeHeroSlider, { homeServices } from '../components/HomeHeroSlider';
+import FloatingChatBox from '../components/FloatingChatBox';
+import './Home.css';
+const HomepageModel = lazy(() => import('../components/HomepageModel'));
+const projects = [
+  ['Durga Temple, Virginia', 'Institutional steel', 'project-durga-temple.jpg', 'Structural steel detailing and coordination support'],
+  ['Kite Stair, Maryland', 'Custom stair system', 'project-kite-stair.jpg', 'Custom stair detailing and connection coordination'],
+  ['Private Residence, Virginia', 'Residential steel', 'project-private-house.jpg', 'Residential structural steel detailing and support'],
+  ['YMCA Fence, Virginia', 'Community facility', 'project-ymca-fence.jpg', 'Structural and fencing detailing support'],
 ];
-
-const freeTools = [
-  "Steel Weight Calculator",
-  "Plate Weight Calculator",
-  "Beam Size Lookup",
-  "Bolt Weight Calculator",
-  "Weld Size Calculator",
-  "HSS / Pipe Reference",
+const strengths = [
+  [Ruler, 'Engineering precision', 'Technical accuracy and clear details at every stage of the drawing and modeling workflow.'],
+  [Layers3, 'Buildability', 'Attention to real geometry, practical interfaces and fabrication requirements.'],
+  [Boxes, 'Reliable coordination', 'Connected models, drawings and revisions that support project decisions.'],
+  [MessagesSquare, 'Professional communication', 'Clear questions, organized updates and dependable project follow-through.'],
+  [FileCheck2, 'Technical documentation', 'Shop drawings, erection drawings and material information prepared with clarity.'],
+  [ShieldCheck, 'Fabrication & construction support', 'Practical coordination from the detailing desk to project and field teams.'],
 ];
-
-const teklaStoreItems = [
-  "Custom Components",
-  "Tekla Macros",
-  "Report Templates",
-  "Drawing Styles",
-  "Numbering Rules",
-  "Environment Packs",
-];
-
-const constructionTools = [
-  "Rebar Calculator",
-  "Change Order Calculator",
-  "Anchor Bolt Helper",
-  "Plate Nesting Optimizer",
-];
-
-const funContent = [
-  "Project Highlights",
-  "Steel Price Trend Widget",
-  "Before / After Tekla Gallery",
-  "Tekla Model Photo Gallery",
-  "Industry Visuals",
-  "Featured Project Views",
-];
-
-const seoContent = [
-  "Glossary of Steel Terms",
-  "Tekla Tips Blog",
-  "Case Studies",
-  "Field Coordination Articles",
-  "Technical Checklists",
-  "Detailing Guides",
-];
-
-function Metric({ title, value }) {
-  return (
-    <div className="metric-card">
-      <div className="metric-label">{title}</div>
-      <div className="metric-value">{value}</div>
-    </div>
-  );
+function Button({ to = '/quote', children = 'Request a Quote', secondary = false }) { return <Link to={to.includes('#') ? { pathname: to.split('#')[0], hash: '#' + to.split('#')[1] } : to} className={'hp-button ' + (secondary ? 'hp-secondary' : 'hp-primary')}>{children}<ArrowUpRight size={18} aria-hidden="true" /></Link>; }
+function Heading({ number, label, title, children }) { return <div className="hp-heading"><span className="hp-kicker">{number} / {label}</span><h2>{title}</h2>{children && <p>{children}</p>}</div>; }
+class ModelBoundary extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? <div className="hp-model-fallback" role="status">The interactive model could not load in this browser. The original project image and project page remain available.<Button to="/projects" secondary>View projects</Button></div> : this.props.children; }
 }
-
-function BeforeAfterSlider() {
-  const [position, setPosition] = useState(50);
-
-  return (
-    <div className="before-after-wrap">
-      <div className="before-after-stage">
-        <img
-          src="./images/project-kite-stair.jpg"
-          alt="Project presentation"
-          className="before-after-image"
-        />
-
-        <div
-          className="before-after-overlay"
-          style={{ width: `${position}%` }}
-        >
-          <img
-            src="./images/theme-steel-connection.jpg"
-            alt="Model concept"
-            className="before-after-image"
-          />
-        </div>
-
-        <div
-          className="before-after-divider"
-          style={{ left: `${position}%` }}
-        >
-          <div className="before-after-handle" />
-        </div>
-
-        <div className="before-label">Concept / Model View</div>
-        <div className="after-label">Project / Built Presentation</div>
-      </div>
-
-      <input
-        type="range"
-        min="0"
-        max="100"
-        value={position}
-        onChange={(e) => setPosition(Number(e.target.value))}
-        className="before-after-range"
-      />
-    </div>
-  );
-}
-
-function FeatureGrid({ items, icon: Icon }) {
-  return (
-    <div className="why-grid">
-      {items.map((item) => (
-        <div key={item} className="why-item">
-          <div className="icon-badge small">
-            <Icon size={16} />
-          </div>
-          <div>
-            <div className="why-title">{item}</div>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export default function Home() {
-  return (
-    <>
-      <HomeHeroSlider />
-
-      <section className="page-section overlap-section">
-        <div className="container page-stack">
-          <motion.div
-            className="scroll-card"
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.7 }}
-          >
-            <div className="metrics-grid">
-              <Metric title="Coverage" value="VA • MD • DC" />
-              <Metric title="Support" value="Fast & Clear" />
-              <Metric title="Focus" value="Buildable Solutions" />
-            </div>
-          </motion.div>
-
-          <motion.div
-            className="scroll-card"
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.7, delay: 0.05 }}
-          >
-            <div className="mini-pill">Technical Excellence</div>
-            <h3>Steel detailing, Tekla support, and practical project solutions</h3>
-            <p>
-              ArMil Engineering &amp; Detailing provides steel detailing, Tekla
-              modeling, coordination support, and practical technical resources to
-              help projects move forward with clarity, accuracy, and confidence.
-            </p>
-          </motion.div>
-
-          <motion.div
-            className="scroll-card"
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.7, delay: 0.1 }}
-          >
-            <h3>Why ArMil</h3>
-            <div className="why-grid">
-              {whyArmil.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div key={item.title} className="why-item">
-                    <div className="icon-badge small">
-                      <Icon size={16} />
-                    </div>
-                    <div>
-                      <div className="why-title">{item.title}</div>
-                      <div className="why-text">{item.text}</div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </motion.div>
-
-          <motion.div
-            className="scroll-card"
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.7, delay: 0.12 }}
-          >
-            <div className="mini-pill">Tools</div>
-            <h3>Practical tools for steel detailing and estimating workflows</h3>
-            <p>
-              Access useful calculators and reference tools designed to support
-              steel detailing, estimating, and fabrication-related project needs.
-            </p>
-            <FeatureGrid items={freeTools} icon={Calculator} />
-            <div style={{ marginTop: "18px" }}>
-              <NavLink to="/tools" className="btn btn-primary">
-                Explore Tools <ArrowRight size={16} />
-              </NavLink>
-            </div>
-          </motion.div>
-
-          <motion.div
-            className="scroll-card"
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.7, delay: 0.14 }}
-          >
-            <div className="mini-pill">Digital Resources</div>
-            <h3>Tekla tools, templates, and workflow resources</h3>
-            <p>
-              Explore developing digital resources and workflow-focused tools
-              designed to support Tekla users, detailers, and steel project teams.
-            </p>
-            <FeatureGrid items={teklaStoreItems} icon={Store} />
-            <div style={{ marginTop: "18px" }}>
-              <NavLink to="/store" className="btn btn-primary">
-                Visit Store <ArrowRight size={16} />
-              </NavLink>
-            </div>
-          </motion.div>
-
-          <motion.div
-            className="scroll-card"
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.7, delay: 0.16 }}
-          >
-            <div className="mini-pill">Project Support Tools</div>
-            <h3>Technical tools for project planning and workflow support</h3>
-            <p>
-              A growing collection of tools intended to support estimation,
-              coordination, material review, and steel project planning.
-            </p>
-            <FeatureGrid items={constructionTools} icon={Boxes} />
-            <div style={{ marginTop: "18px" }}>
-              <NavLink to="/tools" className="btn btn-secondary">
-                View All Tools
-              </NavLink>
-            </div>
-          </motion.div>
-
-          <motion.div
-            className="scroll-card"
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.7, delay: 0.18 }}
-          >
-            <div className="mini-pill">Before / After</div>
-            <h3>From concept to completed steel presentation</h3>
-            <p>
-              Compare concept visuals with finished project presentation to
-              highlight detailing quality, coordination, and overall project clarity.
-            </p>
-            <BeforeAfterSlider />
-          </motion.div>
-
-          <motion.div
-            className="scroll-card"
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.7, delay: 0.2 }}
-          >
-            <div className="mini-pill">Industry Highlights</div>
-            <h3>Visual content and featured steel-related updates</h3>
-            <p>
-              Highlight selected visuals, project features, and steel-focused
-              content that reflects the practical side of detailing and
-              coordination work.
-            </p>
-            <FeatureGrid items={funContent} icon={SmilePlus} />
-          </motion.div>
-
-          <motion.div
-            className="scroll-card"
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.7, delay: 0.22 }}
-          >
-            <div className="mini-pill">Resources</div>
-            <h3>Technical articles, references, and project insights</h3>
-            <p>
-              Explore selected resources covering steel detailing concepts,
-              drawing practices, field coordination, and related technical topics.
-            </p>
-            <FeatureGrid items={seoContent} icon={BookOpen} />
-            <div style={{ marginTop: "18px" }}>
-              <NavLink to="/resources" className="btn btn-secondary">
-                Explore Resources
-              </NavLink>
-            </div>
-          </motion.div>
-
-          <motion.div
-            className="scroll-card cta-strip"
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.7, delay: 0.24 }}
-          >
-            <div className="cta-grid">
-              <div className="cta-box">
-                <div className="icon-badge">
-                  <Calculator size={20} />
-                </div>
-                <h3>Need detailing or project support?</h3>
-                <p>
-                  Request a quote for steel detailing, take-offs, Tekla modeling,
-                  connection support, or field-related revisions.
-                </p>
-                <NavLink to="/quote" className="btn btn-primary">
-                  Request a Quote <ArrowRight size={16} />
-                </NavLink>
-              </div>
-
-              <div className="cta-box">
-                <div className="icon-badge">
-                  <Package size={20} />
-                </div>
-                <h3>Looking for workflow resources?</h3>
-                <p>
-                  Explore tools, templates, and developing digital resources
-                  designed to support practical detailing workflows.
-                </p>
-                <NavLink to="/store" className="btn btn-secondary">
-                  Browse Resources
-                </NavLink>
-              </div>
-
-              <div className="cta-box">
-                <div className="icon-badge">
-                  <MessageCircle size={20} />
-                </div>
-                <h3>Need to discuss a project?</h3>
-                <p>
-                  Use the chat box to send a quick inquiry about services,
-                  project requirements, or available support.
-                </p>
-                <NavLink to="/contact" className="btn btn-secondary">
-                  Contact Us
-                </NavLink>
-              </div>
-            </div>
-          </motion.div>
-
-          <motion.div
-            className="scroll-card"
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.7, delay: 0.26 }}
-          >
-            <div className="mini-pill">Capabilities</div>
-            <h3>Expanding technical support and digital workflow resources</h3>
-            <div className="why-grid">
-              <div className="why-item">
-                <div className="icon-badge small">
-                  <FileText size={16} />
-                </div>
-                <div>
-                  <div className="why-title">Structured Support Options</div>
-                  <div className="why-text">
-                    Flexible support for workflow tools, custom resources, and
-                    project-based needs.
-                  </div>
-                </div>
-              </div>
-
-              <div className="why-item">
-                <div className="icon-badge small">
-                  <PenTool size={16} />
-                </div>
-                <div>
-                  <div className="why-title">Digital Resource Access</div>
-                  <div className="why-text">
-                    A dedicated area for presenting workflow resources, templates,
-                    and support tools.
-                  </div>
-                </div>
-              </div>
-
-              <div className="why-item">
-                <div className="icon-badge small">
-                  <Sparkles size={16} />
-                </div>
-                <div>
-                  <div className="why-title">Technical Tool Development</div>
-                  <div className="why-text">
-                    Ongoing development of practical calculators and technical
-                    reference tools.
-                  </div>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      <FloatingChatBox />
-    </>
-  );
+  const [modelOpen, setModelOpen] = useState(false);
+  const home = useRef(null);
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      if (entry.isIntersecting) { entry.target.dataset.photoReady = 'true'; observer.unobserve(entry.target); }
+    }), { rootMargin: '400px' });
+    home.current.querySelectorAll('.hp-section').forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+  return <div className="hp-home" ref={home}>
+    <HomeHeroSlider />
+    <div className="hp-coverage"><span>Structural + miscellaneous steel</span><span>Tekla Structures</span><span>Virginia · Maryland · Washington, DC</span></div>
+    <section className="hp-section hp-intro" aria-labelledby="hp-intro-title">
+      <div className="hp-wrap hp-split">
+        <div className="hp-panel"><span className="hp-kicker">01 / The ArMiL approach</span><h2 id="hp-intro-title">Precision in the model.<br />Confidence in the field.</h2><p>ArMiL Engineering &amp; Detailing brings technical expertise to structural and miscellaneous steel detailing, Tekla Structures modeling and engineering coordination.</p><p>We help connect design intent with fabrication and construction needs through clear technical documentation, practical coordination and responsive project support.</p><div className="hp-actions"><Button to="/about" secondary>Discover ArMiL</Button></div></div>
+        <figure className="hp-visual"><img src="./images/home-v2/architecture.jpg" alt="Close view of the intricate steel members of an architectural bridge" loading="lazy" decoding="async" width="1800" height="1200" /><figcaption>Details that connect the bigger picture.<span>Serving VA / MD / DC</span></figcaption></figure>
+      </div>
+    </section>
+    <section className="hp-section hp-services" aria-label="Engineering services"><div className="hp-wrap">
+      <Heading number="02" label="Engineering services" title="Six disciplines. One coordinated approach.">Focused detailing and project support for the demands of steel construction.</Heading>
+      <div className="hp-service-grid">{[homeServices[2], homeServices[0], homeServices[1], ...homeServices.slice(3)].map((service, index) => <Link key={service.id} className="hp-service-card" to={{ pathname: '/services', hash: '#' + service.id }}>
+        <div className="hp-service-photo"><img src={'./images/home-v2/' + service.image} alt={service.alt} width="720" height="480" loading="lazy" decoding="async" /><span className="hp-card-index">0{index + 1}</span></div>
+        <div className="hp-card-body"><h3>{service.cardTitle || service.title}</h3><p>{service.text}</p><span className="hp-card-link">Explore service <ArrowUpRight size={18} /></span></div>
+      </Link>)}</div>
+    </div></section>
+    <section className="hp-section hp-technology" aria-label="Engineering technology"><div className="hp-wrap hp-split">
+      <div className="hp-panel"><Heading number="03" label="Engineering technology" title="Model with purpose. Document with clarity.">Tekla Structures supports our structural steel modeling and detailing workflow, bringing geometry, documentation and material information together.</Heading><ul className="hp-capabilities">{['Structural steel modeling', 'Engineering coordination', 'Fabrication documentation', 'Material take-offs'].map((text) => <li key={text}><FileCheck2 size={18} aria-hidden="true" />{text}</li>)}</ul><Button to="/services#structural-steel-detailing" secondary>Explore our workflow</Button></div>
+      <figure className="hp-visual hp-model-image"><img src="./images/project-kite-stair.jpg" alt="Original ArMiL Kite Stair engineering model showing stairs, railings and steel framing" width="1200" height="1000" loading="lazy" decoding="async" /><figcaption>Tekla Structures / Kite Stair<span>Original ArMiL project model</span></figcaption></figure>
+    </div></section>
+    <section className="hp-section hp-projects" aria-label="Featured projects"><div className="hp-wrap">
+      <div className="hp-section-row"><Heading number="04" label="Featured projects" title="Technical work. Tangible detail." /><Button to="/projects" secondary>Explore all projects</Button></div>
+      <div className="hp-project-grid">{projects.map(([title, category, image, text]) => <Link className="hp-project-card" key={title} to="/projects" aria-label={'View project portfolio: ' + title}><div className="hp-project-photo"><img src={'./images/' + image} alt={'Original ArMiL project presentation: ' + title} width="1000" height="750" loading="lazy" decoding="async" /></div><div className="hp-card-body"><span className="hp-kicker">{category}</span><h3>{title}</h3><p>{text}</p><span className="hp-card-link">View project portfolio <ArrowUpRight size={18} /></span></div></Link>)}</div>
+    </div></section>
+    <section className="hp-section hp-model-section" aria-label="Interactive Kite Stair model"><div className="hp-wrap">
+      <Heading number="05" label="Explore the engineering" title="A closer look at Kite Stair.">Explore the original steel stair model. Load it when you are ready, then rotate and zoom to inspect the geometry.</Heading>
+      <div className="hp-model-shell">{modelOpen ? <ModelBoundary><Suspense fallback={<div className="hp-model-fallback" role="status">Loading the interactive model…</div>}><HomepageModel /></Suspense></ModelBoundary> : <div className="hp-model-poster"><img src="./images/project-kite-stair.jpg" alt="Kite Stair model preview with multiple flights and steel support framing" width="1200" height="1000" loading="lazy" /><div><span className="hp-kicker">Kite Stair / Maryland</span><h3>Geometry worth exploring.</h3><p>The 3D model loads only when requested.</p><button className="hp-button hp-primary" type="button" onClick={() => setModelOpen(true)}>Load interactive model <Boxes size={18} /></button></div></div>}</div>
+      {modelOpen && <button className="hp-button hp-secondary hp-unload" type="button" onClick={() => setModelOpen(false)}><RotateCcw size={18} />Return to model preview</button>}
+    </div></section>
+    <section className="hp-section hp-why" aria-label="Why choose ArMiL"><div className="hp-wrap"><Heading number="06" label="Why choose ArMiL" title="A considered approach to every detail." /><div className="hp-strength-grid">{strengths.map(([Icon, title, text]) => <div className="hp-strength" key={title}><Icon size={26} aria-hidden="true" /><h3>{title}</h3><p>{text}</p></div>)}</div></div></section>
+    <section className="hp-section hp-estimation" aria-label="Estimation and material take-offs"><div className="hp-wrap"><div className="hp-panel hp-promo"><div><span className="hp-kicker">07 / Estimation &amp; material take-offs</span><h2>Start with a clearer picture of your materials.</h2><p>Organized quantities and practical estimating support help your team prepare bids and plan steel project requirements.</p></div><div className="hp-actions"><Button>Request an estimation quote</Button><Button to="/services#estimation-takeoffs" secondary>Explore take-offs</Button></div></div></div></section>
+    <section className="hp-section hp-portal" aria-label="Future Client Portal"><div className="hp-wrap hp-panel hp-portal-panel"><div className="hp-portal-emblem" aria-hidden="true"><LockKeyhole size={42} /></div><div><span className="hp-kicker">08 / Client Portal · Coming soon</span><h2>A future space for connected project teams.</h2><p>An invitation-only Client Portal is planned. Portal access and online project features are not available yet. Contact ArMiL for current project coordination.</p><Button to="/contact" secondary>Contact our team</Button></div><span className="hp-status">Coming soon</span></div></section>
+    <section className="hp-section hp-resources" aria-label="Tools and resources"><div className="hp-wrap hp-resource-grid">{[['Engineering Tools','Practical calculators and reference tools for your workflow.','/tools'],['Digital Store','Explore existing Tekla resources, templates and workflow tools.','/store'],['Resources','Read technical articles and steel detailing references.','/resources']].map(([title,text,to]) => <Link className="hp-resource-card" to={to} key={title}><h3>{title}<ArrowUpRight size={21} /></h3><p>{text}</p></Link>)}</div></section>
+    <section className="hp-section hp-contact" aria-label="Contact and quotation"><div className="hp-wrap hp-panel hp-final"><span className="hp-kicker">Let’s discuss your next project</span><h2>Bring precision to your next connection.</h2><p>Tell us about your detailing, modeling, coordination or take-off requirements.</p><div className="hp-actions"><Button /><Button to="/contact" secondary>Contact ArMiL</Button><Button to="/tools/steel-weight" secondary>Steel Weight Calculator</Button></div></div></section>
+    <FloatingChatBox />
+  </div>;
 }
+
+

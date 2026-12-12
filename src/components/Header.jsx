@@ -1,769 +1,195 @@
-import { useEffect, useState } from "react";
-import { NavLink, useLocation, useNavigate } from "react-router-dom";
-import { Menu, X, ChevronDown } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { NavLink, useLocation, useNavigationType } from "react-router-dom";
+import { Menu, X, ChevronDown, ArrowUpRight, LockKeyhole } from "lucide-react";
+import "./Header.css";
+
+const groups = {
+  services: { label: "Services", path: "/services", links: [
+    ["Project Management", "project-management"],
+    ["Structural Steel Detailing", "structural-steel-detailing"],
+    ["Miscellaneous Steel Detailing", "misc-steel-detailing"],
+    ["Connection Design", "connection-design"],
+    ["Estimation & Material Take-Offs", "estimation-takeoffs"],
+    ["Field Verification - DMV Area", "field-verification"],
+  ] },
+  tools: { label: "Tools", path: "/tools", links: [
+    ["All Tools", "all-tools"], ["Steel Weight Calculator", null, "/tools/steel-weight"],
+    ["Plate Weight Calculator", "plate-weight-calculator"], ["Weld Size Calculator", "weld-size-calculator"],
+    ["Bolt Weight Calculator", "bolt-weight-calculator"], ["HSS / Pipe Reference", "hss-pipe-reference"],
+    ["Beam Size Lookup", "beam-size-lookup"],
+  ] },
+  store: { label: "Store", path: "/store", links: [
+    ["All Products", "all-products"], ["Custom Components", "custom-components"],
+    ["Tekla Macros", "tekla-macros"], ["Report Templates", "report-templates"],
+    ["Drawing Styles", "drawing-styles"], ["Numbering Rules", "numbering-rules"], ["Environment Packs", "environment-packs"],
+  ] },
+  resources: { label: "Resources", path: "/resources", links: [
+    ["Steel Detailing Basics", "steel-detailing-basics"], ["Shop vs Erection Drawings", "shop-vs-erection"],
+    ["Miscellaneous Steel", "misc-steel"], ["Field Verification", "field-verification"],
+    ["Material Take-Offs", "takeoffs"], ["Connection Design Basics", "connection-design-basics"],
+  ] },
+};
 
 export default function Header() {
-  const [open, setOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [expanded, setExpanded] = useState(null);
   const [scrolled, setScrolled] = useState(false);
-
-  const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
-  const [mobileResourcesOpen, setMobileResourcesOpen] = useState(false);
-  const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
-  const [mobileStoreOpen, setMobileStoreOpen] = useState(false);
-
-  const navigate = useNavigate();
+  const header = useRef(null);
+  const toggle = useRef(null);
+  const triggers = useRef({});
+  const positions = useRef(new Map());
   const location = useLocation();
-
-  const isServicesActive = location.pathname === "/services";
-  const isResourcesActive = location.pathname === "/resources";
-  const isToolsActive =
-    location.pathname === "/tools" ||
-    location.pathname.startsWith("/tools/");
-  const isStoreActive =
-    location.pathname === "/store" ||
-    location.pathname.startsWith("/store/");
-
-  const closeMenu = () => {
-    setOpen(false);
-    setMobileServicesOpen(false);
-    setMobileResourcesOpen(false);
-    setMobileToolsOpen(false);
-    setMobileStoreOpen(false);
-  };
-
-  const goToSection = (path, sectionId) => {
-    closeMenu();
-    sessionStorage.setItem("pendingSectionScroll", sectionId);
-
-    if (location.pathname === path) {
-      setTimeout(() => {
-        const element = document.getElementById(sectionId);
-        if (element) {
-          element.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-      }, 50);
-    } else {
-      navigate(path);
-    }
-  };
-
-  const goToHashSection = (path, hashId) => {
-    closeMenu();
-
-    if (location.pathname === path) {
-      setTimeout(() => {
-        const element = document.getElementById(hashId);
-        if (element) {
-          element.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-      }, 50);
-    } else {
-      navigate(`${path}#${hashId}`);
-    }
-  };
+  const navigationType = useNavigationType();
+  const close = () => { setExpanded(null); setMobileOpen(false); };
 
   useEffect(() => {
-    const pendingSection = sessionStorage.getItem("pendingSectionScroll");
-    if (!pendingSection) return;
-
-    const timer = setTimeout(() => {
-      const element = document.getElementById(pendingSection);
-      if (element) {
-        element.scrollIntoView({ behavior: "smooth", block: "start" });
-        sessionStorage.removeItem("pendingSectionScroll");
-      }
-    }, 200);
-
-    return () => clearTimeout(timer);
-  }, [location]);
-
-  useEffect(() => {
-    if (!location.hash) return;
-
-    const hashId = location.hash.replace("#", "");
-    const timer = setTimeout(() => {
-      const element = document.getElementById(hashId);
-      if (element) {
-        element.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    }, 180);
-
-    return () => clearTimeout(timer);
-  }, [location]);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 18);
+    let frame;
+    const update = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        setScrolled(window.scrollY > 24);
+        positions.current.set(location.key, window.scrollY);
+      });
     };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => { cancelAnimationFrame(frame); window.removeEventListener("scroll", update); };
+  }, [location.key]);
 
-    handleScroll();
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+  // Router fragments preserve section destinations in browser history.
+  useLayoutEffect(() => {
+    close();
+    let frame;
+    let attempts = 0;
+    const move = () => {
+      const id = location.hash ? decodeURIComponent(location.hash.slice(1)) : "";
+      const target = id && document.getElementById(id);
+      if (id && !target && attempts++ < 20) { frame = requestAnimationFrame(move); return; }
+      if (target) {
+        const top = target.getBoundingClientRect().top + window.scrollY - (header.current?.offsetHeight || 88) - 20;
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: Math.max(0, top), behavior: reduced || navigationType === "POP" ? "instant" : "smooth" });
+        target.setAttribute("tabindex", "-1");
+        target.focus({ preventScroll: true });
+      } else {
+        window.scrollTo({ top: navigationType === "POP" ? (positions.current.get(location.key) || 0) : 0, behavior: "instant" });
+      }
+    };
+    frame = requestAnimationFrame(move);
+    return () => cancelAnimationFrame(frame);
+  }, [location.key, location.hash, navigationType]);
+
+  useEffect(() => {
+    const outside = (event) => { if (!header.current?.contains(event.target)) close(); };
+    const media = window.matchMedia("(min-width: 1200px)");
+    const resized = () => {
+      if (header.current?.contains(document.activeElement) && !media.matches) toggle.current?.focus();
+      close();
+    };
+    document.addEventListener("pointerdown", outside);
+    media.addEventListener("change", resized);
+    return () => { document.removeEventListener("pointerdown", outside); media.removeEventListener("change", resized); };
   }, []);
 
-  return (
-    <header
-      className={`site-header fixed-header ${
-        scrolled ? "header-scrolled" : ""
-      }`}
-    >
-      <div className="container header-inner">
-        <NavLink to="/" className="brand" onClick={closeMenu}>
-          <div className="brand-logo">
-            <img src="./images/hero-logo.jpg" alt="ArMil logo" />
-          </div>
-          <div>
-            <div className="brand-name">ArMiL</div>
-            <div className="brand-sub">Engineering &amp; Detailing LLC</div>
-          </div>
-        </NavLink>
-
-        <nav className="desktop-nav">
-          <NavLink
-            to="/"
-            className={({ isActive }) =>
-              isActive ? "nav-link active" : "nav-link"
-            }
-          >
-            Home
-          </NavLink>
-
-          <NavLink
-            to="/about"
-            className={({ isActive }) =>
-              isActive ? "nav-link active" : "nav-link"
-            }
-          >
-            About
-          </NavLink>
-
-          <div className="nav-dropdown">
-            <NavLink
-              to="/services"
-              className={() =>
-                isServicesActive
-                  ? "nav-link active nav-dropdown-trigger"
-                  : "nav-link nav-dropdown-trigger"
+  function focusLink(key, last = false) {
+    setExpanded(key);
+    requestAnimationFrame(() => {
+      const links = header.current?.querySelectorAll("#am-panel-" + key + " a");
+      links?.[last ? links.length - 1 : 0]?.focus();
+    });
+  }
+  function onKeyDown(event) {
+    if (event.key !== "Escape") return;
+    if (expanded) { const trigger = triggers.current[expanded]; setExpanded(null); trigger?.focus(); }
+    else if (mobileOpen) { setMobileOpen(false); toggle.current?.focus(); }
+    event.preventDefault();
+  }
+  function group(key) {
+    const item = groups[key];
+    const isExpanded = expanded === key;
+    return (
+      <div className="am-group" key={key} id={"am-group-" + key}
+        onPointerEnter={(event) => {
+          if (event.pointerType === "mouse" && window.matchMedia("(min-width: 1200px)").matches) setExpanded(key);
+        }}
+        onPointerLeave={(event) => {
+          if (window.matchMedia("(min-width: 1200px)").matches && !event.currentTarget.contains(document.activeElement))
+            setExpanded((current) => current === key ? null : current);
+        }}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setExpanded((current) => current === key ? null : current);
+        }}
+      >
+        <div className="am-group-row">
+          <NavLink to={item.path} className="am-link" onClick={close}>{item.label}</NavLink>
+          <button ref={(node) => { triggers.current[key] = node; }}
+            type="button" className="am-disclosure" aria-label={"Show " + item.label + " links"}
+            aria-expanded={isExpanded} aria-controls={"am-panel-" + key}
+            onClick={() => setExpanded(isExpanded ? null : key)}
+            onKeyDown={(event) => {
+              if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                event.preventDefault(); focusLink(key, event.key === "ArrowUp");
               }
-            >
-              <span>Services</span>
-              <ChevronDown size={15} />
+            }}
+          ><ChevronDown size={14} aria-hidden="true" /></button>
+        </div>
+        <div id={"am-panel-" + key} className="am-dropdown" hidden={!isExpanded}
+          onKeyDown={(event) => {
+            const links = Array.from(event.currentTarget.querySelectorAll("a"));
+            const index = links.indexOf(document.activeElement);
+            let next;
+            if (event.key === "ArrowDown") next = (index + 1) % links.length;
+            if (event.key === "ArrowUp") next = (index - 1 + links.length) % links.length;
+            if (event.key === "Home") next = 0;
+            if (event.key === "End") next = links.length - 1;
+            if (next !== undefined) { event.preventDefault(); links[next]?.focus(); }
+          }}
+        >
+          <div className="am-dropdown-label">{key === "services" ? "Engineering services" : item.label}</div>
+          {item.links.map(([label, id, path]) => (
+            <NavLink key={label} to={path || item.path + "#" + id} onClick={close} className="am-sub-link">
+              <span>{label}</span><ArrowUpRight size={14} aria-hidden="true" />
             </NavLink>
-
-            <div className="nav-dropdown-menu">
-              <button
-                type="button"
-                className="nav-dropdown-link"
-                onClick={() => goToSection("/services", "project-management")}
-              >
-                Project Management
-              </button>
-
-              <button
-                type="button"
-                className="nav-dropdown-link"
-                onClick={() =>
-                  goToSection("/services", "structural-steel-detailing")
-                }
-              >
-                Structural Steel Detailing
-              </button>
-
-              <button
-                type="button"
-                className="nav-dropdown-link"
-                onClick={() => goToSection("/services", "misc-steel-detailing")}
-              >
-                Misc. Steel Detailing
-              </button>
-
-              <button
-                type="button"
-                className="nav-dropdown-link"
-                onClick={() => goToSection("/services", "connection-design")}
-              >
-                Connection Design
-              </button>
-
-              <button
-                type="button"
-                className="nav-dropdown-link"
-                onClick={() => goToSection("/services", "estimation-takeoffs")}
-              >
-                Estimation &amp; Material Take-Offs
-              </button>
-
-              <button
-                type="button"
-                className="nav-dropdown-link"
-                onClick={() => goToSection("/services", "field-verification")}
-              >
-                Field Verification in DMV Area
-              </button>
-            </div>
-          </div>
-
-          <NavLink
-            to="/projects"
-            className={({ isActive }) =>
-              isActive ? "nav-link active" : "nav-link"
-            }
-          >
-            Projects
-          </NavLink>
-
-          <div className="nav-dropdown">
-            <NavLink
-              to="/tools"
-              className={() =>
-                isToolsActive
-                  ? "nav-link active nav-dropdown-trigger"
-                  : "nav-link nav-dropdown-trigger"
-              }
-            >
-              <span>Tools</span>
-              <ChevronDown size={15} />
-            </NavLink>
-
-            <div className="nav-dropdown-menu">
-              <button
-                type="button"
-                className="nav-dropdown-link"
-                onClick={() => goToHashSection("/tools", "all-tools")}
-              >
-                All Tools
-              </button>
-
-              <NavLink
-                to="/tools/steel-weight"
-                className="nav-dropdown-link"
-                onClick={closeMenu}
-              >
-                Steel Weight Calculator
-              </NavLink>
-
-              <button
-                type="button"
-                className="nav-dropdown-link"
-                onClick={() =>
-                  goToHashSection("/tools", "plate-weight-calculator")
-                }
-              >
-                Plate Weight Calculator
-              </button>
-
-              <button
-                type="button"
-                className="nav-dropdown-link"
-                onClick={() =>
-                  goToHashSection("/tools", "weld-size-calculator")
-                }
-              >
-                Weld Size Calculator
-              </button>
-
-              <button
-                type="button"
-                className="nav-dropdown-link"
-                onClick={() =>
-                  goToHashSection("/tools", "bolt-weight-calculator")
-                }
-              >
-                Bolt Weight Calculator
-              </button>
-
-              <button
-                type="button"
-                className="nav-dropdown-link"
-                onClick={() =>
-                  goToHashSection("/tools", "hss-pipe-reference")
-                }
-              >
-                HSS / Pipe Reference
-              </button>
-
-              <button
-                type="button"
-                className="nav-dropdown-link"
-                onClick={() => goToHashSection("/tools", "beam-size-lookup")}
-              >
-                Beam Size Lookup
-              </button>
-            </div>
-          </div>
-
-          <div className="nav-dropdown">
-            <NavLink
-              to="/store"
-              className={() =>
-                isStoreActive
-                  ? "nav-link active nav-dropdown-trigger"
-                  : "nav-link nav-dropdown-trigger"
-              }
-            >
-              <span>Store</span>
-              <ChevronDown size={15} />
-            </NavLink>
-
-            <div className="nav-dropdown-menu">
-              <button
-                type="button"
-                className="nav-dropdown-link"
-                onClick={() => goToHashSection("/store", "all-products")}
-              >
-                All Products
-              </button>
-
-              <button
-                type="button"
-                className="nav-dropdown-link"
-                onClick={() => goToHashSection("/store", "custom-components")}
-              >
-                Custom Components
-              </button>
-
-              <button
-                type="button"
-                className="nav-dropdown-link"
-                onClick={() => goToHashSection("/store", "tekla-macros")}
-              >
-                Tekla Macros
-              </button>
-
-              <button
-                type="button"
-                className="nav-dropdown-link"
-                onClick={() => goToHashSection("/store", "report-templates")}
-              >
-                Report Templates
-              </button>
-
-              <button
-                type="button"
-                className="nav-dropdown-link"
-                onClick={() => goToHashSection("/store", "drawing-styles")}
-              >
-                Drawing Styles
-              </button>
-
-              <button
-                type="button"
-                className="nav-dropdown-link"
-                onClick={() => goToHashSection("/store", "numbering-rules")}
-              >
-                Numbering Rules
-              </button>
-
-              <button
-                type="button"
-                className="nav-dropdown-link"
-                onClick={() => goToHashSection("/store", "environment-packs")}
-              >
-                Environment Packs
-              </button>
-            </div>
-          </div>
-
-          <div className="nav-dropdown">
-            <NavLink
-              to="/resources"
-              className={() =>
-                isResourcesActive
-                  ? "nav-link active nav-dropdown-trigger"
-                  : "nav-link nav-dropdown-trigger"
-              }
-            >
-              <span>Resources</span>
-              <ChevronDown size={15} />
-            </NavLink>
-
-            <div className="nav-dropdown-menu nav-dropdown-menu-right">
-              <button
-                type="button"
-                className="nav-dropdown-link"
-                onClick={() =>
-                  goToSection("/resources", "steel-detailing-basics")
-                }
-              >
-                Steel Detailing Basics
-              </button>
-
-              <button
-                type="button"
-                className="nav-dropdown-link"
-                onClick={() => goToSection("/resources", "shop-vs-erection")}
-              >
-                Shop vs Erection Drawings
-              </button>
-
-              <button
-                type="button"
-                className="nav-dropdown-link"
-                onClick={() => goToSection("/resources", "misc-steel")}
-              >
-                Miscellaneous Steel
-              </button>
-
-              <button
-                type="button"
-                className="nav-dropdown-link"
-                onClick={() => goToSection("/resources", "field-verification")}
-              >
-                Field Verification
-              </button>
-
-              <button
-                type="button"
-                className="nav-dropdown-link"
-                onClick={() => goToSection("/resources", "takeoffs")}
-              >
-                Material Take-Offs
-              </button>
-
-              <button
-                type="button"
-                className="nav-dropdown-link"
-                onClick={() =>
-                  goToSection("/resources", "connection-design-basics")
-                }
-              >
-                Connection Design Basics
-              </button>
-            </div>
-          </div>
-
-          <NavLink
-            to="/contact"
-            className={({ isActive }) =>
-              isActive ? "nav-link active" : "nav-link"
-            }
-          >
-            Contact
-          </NavLink>
-
-          <NavLink
-            to="/quote"
-            className={({ isActive }) =>
-              isActive ? "nav-link active" : "nav-link"
-            }
-          >
-            Quote
-          </NavLink>
-        </nav>
-
-        <div className="header-actions">
-          <NavLink to="/quote" className="btn btn-primary desktop-only">
-            Request a Quote
-          </NavLink>
-
-          <button
-            className="mobile-btn"
-            onClick={() => setOpen(!open)}
-            type="button"
-            aria-label="Toggle menu"
-          >
-            {open ? <X size={18} /> : <Menu size={18} />}
-          </button>
+          ))}
         </div>
       </div>
-
-      {open && (
-        <div className="mobile-nav">
-          <div className="container mobile-nav-inner">
-            <NavLink to="/" onClick={closeMenu}>
-              Home
-            </NavLink>
-
-            <NavLink to="/about" onClick={closeMenu}>
-              About
-            </NavLink>
-
-            <button
-              type="button"
-              className="mobile-dropdown-trigger"
-              onClick={() => setMobileServicesOpen(!mobileServicesOpen)}
-            >
-              <span>Services</span>
-              <ChevronDown
-                size={16}
-                className={mobileServicesOpen ? "rotate-icon" : ""}
-              />
-            </button>
-
-            {mobileServicesOpen && (
-              <div className="mobile-submenu">
-                <button
-                  type="button"
-                  onClick={() => goToSection("/services", "project-management")}
-                >
-                  Project Management
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    goToSection("/services", "structural-steel-detailing")
-                  }
-                >
-                  Structural Steel Detailing
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    goToSection("/services", "misc-steel-detailing")
-                  }
-                >
-                  Misc. Steel Detailing
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => goToSection("/services", "connection-design")}
-                >
-                  Connection Design
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => goToSection("/services", "estimation-takeoffs")}
-                >
-                  Estimation &amp; Material Take-Offs
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => goToSection("/services", "field-verification")}
-                >
-                  Field Verification in DMV Area
-                </button>
-              </div>
-            )}
-
-            <NavLink 
-              to="/projects" 
-              className={({ isActive }) => 
-                isActive ? "nav-link active" : "nav-link"
-              }
-            >
-              Projects
-            </NavLink>
-
-            <button
-              type="button"
-              className="mobile-dropdown-trigger"
-              onClick={() => setMobileToolsOpen(!mobileToolsOpen)}
-            >
-              <span>Tools</span>
-              <ChevronDown
-                size={16}
-                className={mobileToolsOpen ? "rotate-icon" : ""}
-              />
-            </button>
-
-            {mobileToolsOpen && (
-              <div className="mobile-submenu">
-                <button
-                  type="button"
-                  onClick={() => goToHashSection("/tools", "all-tools")}
-                >
-                  All Tools
-                </button>
-
-                <NavLink to="/tools/steel-weight" onClick={closeMenu}>
-                  Steel Weight Calculator
-                </NavLink>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    goToHashSection("/tools", "plate-weight-calculator")
-                  }
-                >
-                  Plate Weight Calculator
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    goToHashSection("/tools", "weld-size-calculator")
-                  }
-                >
-                  Weld Size Calculator
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    goToHashSection("/tools", "bolt-weight-calculator")
-                  }
-                >
-                  Bolt Weight Calculator
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    goToHashSection("/tools", "hss-pipe-reference")
-                  }
-                >
-                  HSS / Pipe Reference
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => goToHashSection("/tools", "beam-size-lookup")}
-                >
-                  Beam Size Lookup
-                </button>
-              </div>
-            )}
-
-            <button
-              type="button"
-              className="mobile-dropdown-trigger"
-              onClick={() => setMobileStoreOpen(!mobileStoreOpen)}
-            >
-              <span>Store</span>
-              <ChevronDown
-                size={16}
-                className={mobileStoreOpen ? "rotate-icon" : ""}
-              />
-            </button>
-
-            {mobileStoreOpen && (
-              <div className="mobile-submenu">
-                <button
-                  type="button"
-                  onClick={() => goToHashSection("/store", "all-products")}
-                >
-                  All Products
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    goToHashSection("/store", "custom-components")
-                  }
-                >
-                  Custom Components
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => goToHashSection("/store", "tekla-macros")}
-                >
-                  Tekla Macros
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    goToHashSection("/store", "report-templates")
-                  }
-                >
-                  Report Templates
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => goToHashSection("/store", "drawing-styles")}
-                >
-                  Drawing Styles
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => goToHashSection("/store", "numbering-rules")}
-                >
-                  Numbering Rules
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    goToHashSection("/store", "environment-packs")
-                  }
-                >
-                  Environment Packs
-                </button>
-              </div>
-            )}
-
-            <NavLink to="/contact" onClick={closeMenu}>
-              Contact
-            </NavLink>
-
-            <NavLink to="/quote" onClick={closeMenu}>
-              Quote
-            </NavLink>
-
-            <button
-              type="button"
-              className="mobile-dropdown-trigger"
-              onClick={() => setMobileResourcesOpen(!mobileResourcesOpen)}
-            >
-              <span>Resources</span>
-              <ChevronDown
-                size={16}
-                className={mobileResourcesOpen ? "rotate-icon" : ""}
-              />
-            </button>
-
-            {mobileResourcesOpen && (
-              <div className="mobile-submenu">
-                <button
-                  type="button"
-                  onClick={() =>
-                    goToSection("/resources", "steel-detailing-basics")
-                  }
-                >
-                  Steel Detailing Basics
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => goToSection("/resources", "shop-vs-erection")}
-                >
-                  Shop vs Erection Drawings
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => goToSection("/resources", "misc-steel")}
-                >
-                  Miscellaneous Steel
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    goToSection("/resources", "field-verification")
-                  }
-                >
-                  Field Verification
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => goToSection("/resources", "takeoffs")}
-                >
-                  Material Take-Offs
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    goToSection("/resources", "connection-design-basics")
-                  }
-                >
-                  Connection Design Basics
-                </button>
-              </div>
-            )}
-          </div>
+    );
+  }
+  return (
+    <>
+      <div className="am-header-space" aria-hidden="true" />
+      <header ref={header} className={"am-header" + (scrolled ? " am-scrolled" : "")}
+        data-menu-open={mobileOpen || expanded !== null} onKeyDown={onKeyDown}
+        onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) close(); }}
+      >
+        <div className="am-header-inner">
+          <NavLink to="/" className="am-brand" aria-label="ArMiL Engineering and Detailing - Home" onClick={close}>
+            <img src="./images/hero-logo.jpg" width="52" height="52" alt="ArMiL logo" />
+            <span className="am-wordmark"><strong>ArMiL</strong><span>Engineering &amp; Detailing LLC</span></span>
+          </NavLink>
+          <button ref={toggle} className="am-mobile-toggle" type="button"
+            aria-label={mobileOpen ? "Close navigation" : "Open navigation"} aria-controls="am-navigation"
+            aria-expanded={mobileOpen} onClick={() => { setMobileOpen(!mobileOpen); setExpanded(null); }}
+          >{mobileOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}</button>
+          <nav id="am-navigation" aria-label="Main navigation" className={"am-navigation" + (mobileOpen ? " am-mobile-open" : "")}>
+            <div className="am-nav-links">
+              <NavLink to="/" end className="am-link" onClick={close}>Home</NavLink>
+              <NavLink to="/about" className="am-link" onClick={close}>About</NavLink>
+              {group("services")}
+              <NavLink to="/projects" className="am-link" onClick={close}>Projects</NavLink>
+              {group("tools")}{group("store")}{group("resources")}
+              <NavLink to="/contact" className="am-link" onClick={close}>Contact</NavLink>
+              <NavLink to="/quote" className="am-link am-mobile-quote" onClick={close}>Quote</NavLink>
+            </div>
+            <div className="am-nav-actions">
+              <span className="am-portal" aria-label="Client Portal - coming soon">
+                <LockKeyhole size={13} aria-hidden="true" /><span>Client Portal<small>Coming soon</small></span>
+              </span>
+              <NavLink to="/quote" className="am-quote" onClick={close}>Request a Quote <ArrowUpRight size={15} aria-hidden="true" /></NavLink>
+            </div>
+          </nav>
         </div>
-      )}
-    </header>
+      </header>
+    </>
   );
 }

@@ -1,0 +1,145 @@
+/* Phase 2.4: all selectors belong to the About route. Shared styles are unchanged. */
+.ap-about { color: #233342; background: #d4dde6; isolation: isolate; }
+.ap-about * { box-sizing: border-box; }
+.ap-wrap { width: min(1220px, calc(100% - 104px)); margin-inline: auto; }
+.ap-panel { padding: clamp(28px, 3.6vw, 48px); border: 1px solid #899bad; border-radius: 18px; background: linear-gradient(125deg, rgb(227 232 238 / 98%), rgb(213 222 231 / 97%)); box-shadow: 0 18px 45px #23334218, inset 0 1px #fff; }
+.ap-about .ap-label { display: inline-block; max-width: 100%; color: #594275; background: rgb(227 232 238 / 98%); border: 1px solid #899bad; border-radius: 5px; padding: 8px 12px; font-size: 11px; font-weight: 800; line-height: 1.6; letter-spacing: .13em; text-transform: uppercase; }
+.ap-about h2 { margin: 17px 0 22px; }
+.ap-about h3 { margin: 0 0 14px; }
+.ap-about p { margin: 0 0 22px; opacity: 1; }
+.ap-about p:last-child { margin-bottom: 0; }
+.ap-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.ap-about .ap-button { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 48px; max-width: 100%; padding: 13px 20px; border: 1px solid #899bad; border-radius: 7px; color: #233342; text-decoration: none; font-size: 13px; font-weight: 800; line-height: 1.6; transition: background-color .2s, transform .2s; }
+.ap-button svg { flex: none; }
+.ap-about .ap-primary { color: #fff; background: linear-gradient(120deg, #435362, #594275); border-color: #435362; }
+.ap-about .ap-secondary { color: #233342; background: #e3e8ee; }
+.ap-about .ap-button:hover { transform: translateY(-2px); }
+.ap-about .ap-primary:hover { background: #594275; }
+.ap-about .ap-secondary:hover { background: #bac5d1; }
+.ap-about :is(a, button, [tabindex]):focus-visible { outline: 3px solid #594275; outline-offset: 5px; }
+.ap-hero { position: relative; isolation: isolate; padding: 70px 0; min-height: 650px; display: flex; align-items: center; overflow: hidden; background: #bac5d1; }
+.ap-hero-photo, .ap-hero-overlay { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.ap-hero-photo { object-fit: cover; object-position: center 55%; }
+.ap-hero-overlay { background: linear-gradient(110deg, rgb(227 232 238 / 40%), rgb(186 197 209 / 40%)); }
+.ap-hero-layout { display: grid; grid-template-columns: 1.8fr 1fr; gap: 46px; align-items: end; }
+.ap-hero-panel { backdrop-filter: blur(14px); border-left: 4px solid #8972b5; border-radius: 4px 22px 22px 4px; }
+.v2-design #v2-content .ap-about .ap-hero h1 { font-size: clamp(2.25rem, 4.1vw, 4rem); line-height: 1.12; margin: 24px 0; }
+.ap-about .ap-hero-panel p { color: #233342; font-size: 1.05rem; line-height: 1.8; }
+.ap-hero-note { background: rgb(227 232 238 / 97%); padding: 26px; border: 1px solid #899bad; border-top: 3px solid #8972b5; border-radius: 4px 4px 14px 14px; }
+.ap-hero-note>span { font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #594275; }
+.ap-about .ap-hero-note p { margin: 15px 0 20px; color: #233342; font-size: 1.05rem; font-weight: 600; }
+.ap-section { position: relative; isolation: isolate; padding: 76px 0; background: linear-gradient(110deg, #e3e8eeaa, #bac5d188); }
+.ap-section::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .4; background: linear-gradient(110deg, #e3e8ee66, #bac5d166); }
+.ap-section[data-in-view='true']::before { background: linear-gradient(110deg, #e3e8ee66, #bac5d166), var(--ap-photo, url('/images/home-v2/architecture.jpg')) center / cover; }
+.ap-section::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: repeating-linear-gradient(90deg, transparent 0, transparent calc(25% - 1px), #899bad22 25%); }
+.ap-who, .ap-partner { --ap-photo: url('/images/home-v2/architecture.jpg'); }
+.ap-purpose, .ap-industries { --ap-photo: url('/images/home-v2/structural.jpg'); }
+.ap-values, .ap-process { --ap-photo: url('/images/home-v2/management.jpg'); }
+.ap-expertise, .ap-technology { --ap-photo: url('/images/home-v2/miscellaneous.jpg'); }
+.ap-region { --ap-photo: url('/images/theme-washington-dc.jpg'); }
+.ap-two-column { display: grid; grid-template-columns: 1.08fr 1fr; gap: 30px; align-items: stretch; }
+.ap-heading { max-width: 800px; margin-bottom: 32px; }
+.ap-panel>.ap-heading { margin-bottom: 22px; }
+.ap-heading p { padding: 12px 16px; border-left: 2px solid #8972b5; border-radius: 0 6px 6px 0; background: rgb(227 232 238 / 98%); color: #233342; }
+.ap-figure { position: relative; min-height: 440px; margin: 0; border: 1px solid #899bad; border-radius: 18px; overflow: hidden; background: #d5dee7; }
+.ap-figure>img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ap-figure figcaption { position: absolute; bottom: 20px; left: 20px; right: 20px; background: rgb(227 232 238 / 98%); color: #233342; border: 1px solid #899bad; border-radius: 7px; padding: 18px; font-size: 14px; font-weight: 700; }
+.ap-figure figcaption span { display: block; color: #594275; font-size: 10px; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 7px; }
+.ap-original-model>img { object-fit: contain; padding: 24px 24px 120px; background: #e3e8ee; }
+.ap-owner-note { display: flex; align-items: center; gap: 12px; width: fit-content; padding: 14px 18px; border: 1px solid #8972b5; border-radius: 7px; color: #4c3667 !important; background: #e0d9eb; font-size: 13px; font-weight: 700; }
+.ap-owner-note svg { flex: none; }
+.ap-purpose-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.ap-purpose-card { position: relative; border-top: 3px solid #8972b5; }
+.ap-purpose-card>svg { color: #594275; margin-bottom: 22px; }
+.ap-value-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.ap-value-card { padding: 30px; background: rgb(227 232 238 / 98%); border: 1px solid #899bad; border-radius: 14px; transition: transform .25s, box-shadow .25s; }
+.ap-value-card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px #23334218; }
+.ap-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; color: #594275; }
+.ap-card-top>span { font-size: 12px; font-weight: 800; }
+.v2-design #v2-content .ap-value-card h3 { font-size: 1.3rem; }
+.ap-about .ap-value-card p { margin: 0; font-size: 14px; }
+.ap-service-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.ap-service { display: grid; grid-template-columns: 28px 1fr 20px; align-items: center; gap: 18px; padding: 25px 28px; min-height: 96px; background: rgb(227 232 238 / 98%); border: 1px solid #899bad; border-radius: 12px; color: #233342; text-decoration: none; font-size: 15px; font-weight: 700; transition: background-color .2s, transform .2s; }
+.ap-service>svg { color: #594275; }
+.ap-service:hover { background: #d5dee7; transform: translateY(-3px); }
+.ap-technology-list { display: grid; gap: 13px; list-style: none; margin: 0 0 30px; padding: 0; }
+.ap-technology-list li { display: flex; align-items: center; gap: 12px; font-size: 14px; color: #233342; }
+.ap-technology-list svg { flex: none; color: #594275; }
+.ap-workflow { position: relative; list-style: none; padding: 0; margin: 48px 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; }
+.ap-workflow::before { content: ''; position: absolute; left: 4%; right: 4%; top: 40px; height: 2px; background: linear-gradient(90deg, #899bad, #e3e8ee, #8972b5, #899bad); z-index: -1; }
+.ap-stage { position: relative; padding: 23px 20px; border: 1px solid #899bad; border-top: 3px solid #8972b5; border-radius: 5px 5px 12px 12px; color: #233342; background: linear-gradient(135deg, #e3e8ee, #d5dee7); }
+.ap-stage-top { display: flex; align-items: center; justify-content: space-between; color: #594275; margin-bottom: 25px; }
+.ap-stage-number { display: inline-grid; place-items: center; width: 38px; height: 38px; border: 1px solid #899bad; border-radius: 50%; background: #e3e8ee; font-size: 12px; font-weight: 800; }
+.v2-design #v2-content .ap-stage h3 { font-size: 1.2rem; }
+.ap-about .ap-stage p { margin: 0; font-size: 13px; line-height: 1.8; }
+.ap-workflow[data-in-view='true'] .ap-stage { animation: ap-stage-arrival .55s ease both; animation-delay: var(--stage-delay); }
+@keyframes ap-stage-arrival { from { transform: translateY(9px); border-top-color: #899bad; } to { transform: none; border-top-color: #8972b5; } }
+.ap-industry-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; }
+.ap-industry { padding: 25px 20px; border: 1px solid #899bad; border-radius: 12px; background: #e3e8ee; }
+.ap-industry>svg { color: #594275; margin-bottom: 20px; }
+.v2-design #v2-content .ap-industry h3 { font-size: 1.1rem; }
+.ap-about .ap-industry p { margin: 0; font-size: 13px; }
+.ap-regions { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 22px; }
+.ap-regions li { display: flex; align-items: center; gap: 9px; background: #e3e8ee; border: 1px solid #899bad; border-radius: 6px; padding: 10px 12px; font-size: 13px; font-weight: 700; }
+.ap-regions svg { color: #594275; flex: none; }
+.ap-about .ap-small { font-size: 12px; }
+.ap-region-photo>img { object-fit: contain; object-position: center; padding-bottom: 100px; background: #d5dee7; }
+.ap-partner-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
+.ap-partner-grid>div { border-top: 1px solid #899bad; padding-top: 26px; }
+.ap-partner-grid svg { color: #594275; margin-bottom: 20px; }
+.v2-design #v2-content .ap-partner-grid h3 { font-size: 1.2rem; }
+.ap-about .ap-partner-grid p { font-size: 14px; }
+.ap-cta { max-width: 1050px; text-align: center; border-top: 3px solid #8972b5; }
+.ap-cta p { margin-inline: auto; }
+.ap-cta .ap-actions { justify-content: center; }
+@media (max-width: 1100px) {
+  .ap-wrap { width: calc(100% - 64px); }
+  .ap-hero-layout { grid-template-columns: 1.65fr 1fr; gap: 25px; }
+  .ap-hero-note { padding: 22px; }
+  .ap-workflow { gap: 12px; }
+  .ap-stage { padding: 20px 14px; }
+  .ap-industry-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .ap-two-column, .ap-hero-layout { grid-template-columns: 1fr; }
+  .ap-hero { min-height: auto; padding: 44px 0; }
+  .ap-hero-note { display: none; }
+  .ap-value-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ap-workflow { grid-template-columns: 1fr; margin-top: 32px; padding-left: 28px; gap: 16px; }
+  .ap-workflow::before { left: 8px; top: 20px; bottom: 20px; right: auto; width: 2px; height: auto; background: linear-gradient(#899bad, #8972b5, #bac5d1); }
+  .ap-stage::before { content: ''; position: absolute; left: -27px; top: 31px; width: 24px; height: 2px; background: #899bad; }
+  .ap-stage { padding: 22px 26px; }
+  .ap-stage-top { justify-content: flex-start; gap: 16px; margin-bottom: 16px; }
+  .ap-partner-grid { grid-template-columns: 1fr; gap: 22px; }
+  .ap-figure { min-height: 420px; }
+}
+@media (max-width: 650px) {
+  .ap-wrap { width: calc(100% - 40px); }
+  .ap-section { padding: 52px 0; }
+  .ap-purpose-grid, .ap-service-grid, .ap-industry-grid { grid-template-columns: 1fr; }
+  .ap-hero-panel { padding: 28px 24px; }
+  .ap-about .ap-label { font-size: 10px; letter-spacing: .1em; }
+  .ap-service { padding: 22px; gap: 13px; }
+  .ap-owner-note { align-items: flex-start; }
+}
+@media (max-width: 420px) {
+  .ap-wrap { width: calc(100% - 32px); }
+  .ap-section { padding: 42px 0; }
+  .ap-panel { padding: 26px 22px; }
+  .ap-hero { padding: 30px 0; }
+  .v2-design #v2-content .ap-about .ap-hero h1 { font-size: clamp(1.9rem, 8.5vw, 2.3rem); }
+  .ap-about .ap-hero-panel p { font-size: .95rem; }
+  .ap-value-grid { grid-template-columns: 1fr; }
+  .ap-actions { flex-direction: column; }
+  .ap-about .ap-button { padding: 12px 14px; font-size: 12px; }
+  .ap-figure { min-height: 330px; }
+  .ap-figure figcaption { left: 14px; right: 14px; bottom: 14px; padding: 14px; }
+  .ap-stage { padding: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ap-about *, .ap-about *::before, .ap-about *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+@media (forced-colors: active) {
+  .ap-about :is(.ap-panel, .ap-stage, .ap-service, .ap-value-card, .ap-industry, .ap-button) { border: 1px solid CanvasText; }
+}
+

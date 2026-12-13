@@ -1,4 +1,5 @@
 import { NavLink } from "react-router-dom";
+import { services, servicePath } from "../data/services";
 
 export default function Footer() {
   return (
@@ -37,6 +38,9 @@ export default function Footer() {
             <div>Engineering Coordination</div>
             <div>Project Support</div>
           </div>
+          <nav className="footer-links" aria-label="Service pages">
+            {services.map(({ slug, title }) => <NavLink key={slug} to={servicePath(slug)}>{title}</NavLink>)}
+          </nav>
         </div>
       </div>
     </footer>

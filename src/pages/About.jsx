@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Ruler, ShieldCheck, Handshake, Lightbulb, UsersRound, BadgeCheck, ClipboardList, Layers3, Boxes, ScanLine, FileCheck2, Building2, House, Landmark, MapPin, MessagesSquare, Target, Compass, GitPullRequestArrow } from 'lucide-react';
 import './About.css';
+import { servicePath } from '../data/services';
 
 const values = [
   [Ruler, 'Precision', 'Careful geometry, clear dimensions and attention to the details that connect a project.'],
@@ -84,7 +85,7 @@ export default function About() {
 
     <section className="ap-section ap-expertise" aria-label="Engineering expertise"><div className="ap-wrap">
       <Heading number="04" label="Engineering expertise" title="Focused services. Coordinated thinking.">Explore the disciplines that support steel detailing, engineering coordination and practical project delivery.</Heading>
-      <div className="ap-service-grid">{services.map(([Icon, title, id]) => <Link key={id} to={{pathname:'/services',hash:'#' + id}} className="ap-service"><Icon size={24} aria-hidden="true" /><span>{title}</span><ArrowUpRight size={18} aria-hidden="true" /></Link>)}</div>
+      <div className="ap-service-grid">{services.map(([Icon, title, id]) => <Link key={id} to={servicePath(id)} className="ap-service"><Icon size={24} aria-hidden="true" /><span>{title}</span><ArrowUpRight size={18} aria-hidden="true" /></Link>)}</div>
     </div></section>
 
     <section className="ap-section ap-technology" aria-label="Engineering technology"><div className="ap-wrap ap-two-column">

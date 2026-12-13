@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { NavLink, useLocation, useNavigationType } from "react-router-dom";
 import { Menu, X, ChevronDown, ArrowUpRight, LockKeyhole } from "lucide-react";
 import "./Header.css";
+import { servicePath } from "../data/services";
 
 const groups = {
   services: { label: "Services", path: "/services", links: [
@@ -10,7 +11,7 @@ const groups = {
     ["Miscellaneous Steel Detailing", "misc-steel-detailing"],
     ["Connection Design", "connection-design"],
     ["Estimation & Material Take-Offs", "estimation-takeoffs"],
-    ["Field Verification - DMV Area", "field-verification"],
+    ["Field Verification — DMV Area", "field-verification"],
   ] },
   tools: { label: "Tools", path: "/tools", links: [
     ["All Tools", "all-tools"], ["Steel Weight Calculator", null, "/tools/steel-weight"],
@@ -165,7 +166,7 @@ export default function Header() {
         >
           <div className="am-dropdown-label">{key === "services" ? "Engineering services" : item.label}</div>
           {item.links.map(([label, id, path]) => (
-            <NavLink key={label} to={path || item.path + "#" + id} onClick={close} className="am-sub-link">
+            <NavLink key={label} to={key === "services" ? servicePath(id) : path || item.path + "#" + id} onClick={close} className="am-sub-link">
               <span>{label}</span><ArrowUpRight size={14} aria-hidden="true" />
             </NavLink>
           ))}
@@ -181,7 +182,7 @@ export default function Header() {
         onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) close(); }}
       >
         <div className="am-header-inner">
-          <NavLink to="/" className="am-brand" aria-label="ArMiL Engineering and Detailing - Home" onClick={close}>
+          <NavLink to="/" className="am-brand" aria-label="ArMiL Engineering and Detailing — Home" onClick={close}>
             <img src="./images/hero-logo.jpg" width="52" height="52" alt="ArMiL logo" />
             <span className="am-wordmark"><strong>ArMiL</strong><span>Engineering &amp; Detailing LLC</span></span>
           </NavLink>
@@ -200,7 +201,7 @@ export default function Header() {
               <NavLink to="/quote" className="am-link am-mobile-quote" onClick={close}>Quote</NavLink>
             </div>
             <div className="am-nav-actions">
-              <span className="am-portal" aria-label="Client Portal - coming soon">
+              <span className="am-portal" aria-label="Client Portal — coming soon">
                 <LockKeyhole size={13} aria-hidden="true" /><span>Client Portal<small>Coming soon</small></span>
               </span>
               <NavLink to="/quote" className="am-quote" onClick={close}>Request a Quote <ArrowUpRight size={15} aria-hidden="true" /></NavLink>

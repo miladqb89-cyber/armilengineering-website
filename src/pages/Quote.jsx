@@ -1,4 +1,6 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
+import { quoteServiceOptions } from "../data/services";
 import { motion } from "framer-motion";
 import { Calculator, Send } from "lucide-react";
 import emailjs from "@emailjs/browser";
@@ -20,8 +22,16 @@ const initialForm = {
 
 export default function Quote() {
   const formRef = useRef(null);
+  const { search } = useLocation();
+  const serviceFromSearch = (query) => {
+    const slug = new URLSearchParams(query).get('service');
+    return Object.prototype.hasOwnProperty.call(quoteServiceOptions, slug) ? quoteServiceOptions[slug] : '';
+  };
 
-  const [form, setForm] = useState(initialForm);
+  const [form, setForm] = useState(() => ({ ...initialForm, service: serviceFromSearch(search) }));
+  useEffect(() => {
+    setForm(previous => ({ ...previous, service: serviceFromSearch(search) }));
+  }, [search]);
   const [sending, setSending] = useState(false);
   const [status, setStatus] = useState({
     type: "",
@@ -116,7 +126,7 @@ export default function Quote() {
 
                 <input name="phone" placeholder="Phone Number" onChange={handleChange} />
 
-                <select name="service" required onChange={handleChange}>
+                <select name="service" aria-label="Service" required value={form.service} onChange={handleChange}>
                   <option value="">Select Service *</option>
                   <option>Project Management</option>
                   <option>Structural Steel Detailing</option>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Pause, Play, ArrowUpRight } from 'lucide-react';
 import './HomeHeroSlider.css';
+import { servicePath, quotePath } from '../data/services';
 
 export const homeServices = [
   { id: 'structural-steel-detailing', title: 'Structural Steel Detailing', image: 'structural.jpg', alt: 'Structural steel frame and cranes at a construction site', text: 'Clear shop and erection drawings, coordinated with the steel model and fabrication requirements.' },
@@ -63,7 +64,7 @@ export default function HomeHeroSlider() {
         <div className="hc-content" role="group" aria-roledescription="slide" aria-label={(current + 1) + ' of 7'} aria-live={running ? 'off' : 'polite'} aria-atomic="true">
           <span className="hp-kicker">Precision in every connection</span>
           <h1>{slide.title}</h1><p>{slide.text}</p>
-          <div className="hp-actions"><Link to="/quote" className="hp-button hp-primary">Request a Quote <ArrowUpRight size={18} /></Link><Link to={slide.id ? { pathname: '/services', hash: '#' + slide.id } : '/services'} className="hp-button hp-secondary">{slide.id ? 'Explore this service' : 'Explore our services'} <ArrowRight size={18} /></Link></div>
+          <div className="hp-actions"><Link to={slide.id ? quotePath(slide.id === 'misc-steel-detailing' ? 'miscellaneous-steel-detailing' : slide.id) : '/quote'} className="hp-button hp-primary">Request a Quote <ArrowUpRight size={18} /></Link><Link to={slide.id ? servicePath(slide.id) : '/services'} className="hp-button hp-secondary">{slide.id ? 'Explore this service' : 'Explore our services'} <ArrowRight size={18} /></Link></div>
         </div>
         <div className="hc-controls">
           <div className="hc-counter" aria-hidden="true">0{current + 1}<span>/ 07</span></div>

@@ -8,6 +8,8 @@ import Services from "./pages/Services";
 import ServicePage from "./pages/ServicePage";
 import { services } from "./data/services";
 import Projects from "./pages/Projects";
+import ProjectPage from "./pages/ProjectPage";
+import { projects } from "./data/projects";
 import Contact from "./pages/Contact";
 import Quote from "./pages/Quote";
 import Resources from "./pages/Resources";
@@ -29,6 +31,7 @@ export default function App() {
           <Route path="/services" element={<Services />} />
           {services.map(({ slug }) => <Route key={slug} path={'/services/' + slug} element={<ServicePage slug={slug} />} />)}
           <Route path="/projects" element={<Projects />} />
+          {projects.filter(project => project.status === 'published').map(({ slug }) => <Route key={slug} path={'/projects/' + slug} element={<ProjectPage slug={slug} />} />)}
           <Route path="/contact" element={<Contact />} />
           <Route path="/quote" element={<Quote />} />
           <Route path="/resources" element={<Resources />} />

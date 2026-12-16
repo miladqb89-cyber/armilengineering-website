@@ -5,12 +5,13 @@ import HomeHeroSlider, { homeServices } from '../components/HomeHeroSlider';
 import FloatingChatBox from '../components/FloatingChatBox';
 import './Home.css';
 import { servicePath } from '../data/services';
+import { projectPath } from '../data/projects';
 const HomepageModel = lazy(() => import('../components/HomepageModel'));
 const projects = [
-  ['Durga Temple, Virginia', 'Institutional steel', 'project-durga-temple.jpg', 'Structural steel detailing and coordination support'],
-  ['Kite Stair, Maryland', 'Custom stair system', 'project-kite-stair.jpg', 'Custom stair detailing and connection coordination'],
-  ['Private Residence, Virginia', 'Residential steel', 'project-private-house.jpg', 'Residential structural steel detailing and support'],
-  ['YMCA Fence, Virginia', 'Community facility', 'project-ymca-fence.jpg', 'Structural and fencing detailing support'],
+  ['Durga Temple, Virginia', 'Institutional steel', 'project-durga-temple.jpg', 'Structural steel detailing and coordination support', 'durga-temple'],
+  ['Kite Stair, Maryland', 'Custom stair system', 'project-kite-stair.jpg', 'Custom stair detailing and connection coordination', 'kite-stair'],
+  ['Private Residence, Virginia', 'Residential steel', 'project-private-house.jpg', 'Residential structural steel detailing and support', 'private-residence'],
+  ['YMCA Fence, Virginia', 'Community facility', 'project-ymca-fence.jpg', 'Structural and fencing detailing support', 'ymca-fence'],
 ];
 const strengths = [
   [Ruler, 'Engineering precision', 'Technical accuracy and clear details at every stage of the drawing and modeling workflow.'],
@@ -59,7 +60,7 @@ export default function Home() {
     </div></section>
     <section className="hp-section hp-projects" aria-label="Featured projects"><div className="hp-wrap">
       <div className="hp-section-row"><Heading number="04" label="Featured projects" title="Technical work. Tangible detail." /><Button to="/projects" secondary>Explore all projects</Button></div>
-      <div className="hp-project-grid">{projects.map(([title, category, image, text]) => <Link className="hp-project-card" key={title} to="/projects" aria-label={'View project portfolio: ' + title}><div className="hp-project-photo"><img src={'./images/' + image} alt={'Original ArMiL project presentation: ' + title} width="1000" height="750" loading="lazy" decoding="async" /></div><div className="hp-card-body"><span className="hp-kicker">{category}</span><h3>{title}</h3><p>{text}</p><span className="hp-card-link">View project portfolio <ArrowUpRight size={18} /></span></div></Link>)}</div>
+      <div className="hp-project-grid">{projects.map(([title, category, image, text, slug]) => <Link className="hp-project-card" key={title} to={projectPath(slug)} aria-label={'View project portfolio: ' + title}><div className="hp-project-photo"><img src={'./images/' + image} alt={'Original ArMiL project presentation: ' + title} width="1000" height="750" loading="lazy" decoding="async" /></div><div className="hp-card-body"><span className="hp-kicker">{category}</span><h3>{title}</h3><p>{text}</p><span className="hp-card-link">View project portfolio <ArrowUpRight size={18} /></span></div></Link>)}</div>
     </div></section>
     <section className="hp-section hp-model-section" aria-label="Interactive Kite Stair model"><div className="hp-wrap">
       <Heading number="05" label="Explore the engineering" title="A closer look at Kite Stair.">Explore the original steel stair model. Load it when you are ready, then rotate and zoom to inspect the geometry.</Heading>

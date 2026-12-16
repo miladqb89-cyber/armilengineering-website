@@ -14,7 +14,7 @@ const backgrounds = {
 
 export default function DesignSystem({ children }) {
   const { pathname } = useLocation();
-  const background = backgrounds[pathname.replace(/\/$/, "") || "/"] || (pathname.startsWith('/services/') ? backgrounds['/services'] : null);
+  const background = backgrounds[pathname.replace(/\/$/, "") || "/"] || (pathname.startsWith('/services/') ? backgrounds['/services'] : pathname.startsWith('/projects/') ? backgrounds['/projects'] : null);
   if (!background) return children;
 
   return (

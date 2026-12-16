@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { quoteServiceOptions } from "../data/services";
+import { projectBySlug } from "../data/projects";
 import { motion } from "framer-motion";
 import { Calculator, Send } from "lucide-react";
 import emailjs from "@emailjs/browser";
@@ -12,6 +13,7 @@ const initialForm = {
   phone: "",
   service: "",
   projectName: "",
+  referenceProject: "",
   location: "",
   deadline: "",
   budget: "",
@@ -28,9 +30,10 @@ export default function Quote() {
     return Object.prototype.hasOwnProperty.call(quoteServiceOptions, slug) ? quoteServiceOptions[slug] : '';
   };
 
-  const [form, setForm] = useState(() => ({ ...initialForm, service: serviceFromSearch(search) }));
+  const referenceFromSearch = query => projectBySlug(new URLSearchParams(query).get('reference'))?.title || '';
+  const [form, setForm] = useState(() => ({ ...initialForm, service: serviceFromSearch(search), referenceProject: referenceFromSearch(search) }));
   useEffect(() => {
-    setForm(previous => ({ ...previous, service: serviceFromSearch(search) }));
+    setForm(previous => ({ ...previous, service: serviceFromSearch(search), referenceProject: referenceFromSearch(search) }));
   }, [search]);
   const [sending, setSending] = useState(false);
   const [status, setStatus] = useState({
@@ -137,6 +140,11 @@ export default function Quote() {
                 </select>
 
                 <input name="projectName" placeholder="Project Name" onChange={handleChange} />
+
+                <label style={{ display: 'grid', gap: 8, gridColumn: '1 / -1' }}>Reference project (optional)
+                  <input name="referenceProject" value={form.referenceProject} onChange={handleChange} placeholder="Reference from the ArMiL portfolio" />
+                  <small>This portfolio reference is separate from your new project name. You can change or clear it.</small>
+                </label>
 
                 <input name="location" placeholder="Project Location" onChange={handleChange} />
 

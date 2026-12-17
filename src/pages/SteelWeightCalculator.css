@@ -1,0 +1,89 @@
+.steel-weight-calculator .steel-weight-form {
+  gap: 14px;
+}
+
+.steel-weight-form .steel-weight-setting {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.steel-weight-form .steel-weight-dimension {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(4.8rem, auto);
+  gap: 8px;
+}
+
+.steel-weight-calculator .steel-weight-form :is(input, select) {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  color: #253449;
+  background: #f5f8fc;
+  border: 1px solid #77899d;
+  color-scheme: light;
+}
+
+.steel-weight-calculator .steel-weight-form select option {
+  color: #253449;
+  background: #f5f8fc;
+}
+
+.steel-weight-calculator .steel-weight-form select option:is(:checked, :hover) {
+  color: #fff;
+  background: #4e3e70;
+}
+
+.steel-weight-calculator .steel-weight-form select:is(:disabled, :disabled option),
+.steel-weight-calculator .steel-weight-form select option:disabled {
+  color: #4d5a6c;
+  background: #e3e8ee;
+}
+
+.steel-weight-calculator .steel-weight-form :is(input, select):hover:not(:disabled) {
+  border-color: #644a91;
+}
+
+.steel-weight-calculator .steel-weight-form :is(input, select, button):focus-visible {
+  outline: 3px solid #664899;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+.steel-weight-form .steel-weight-hint,
+.steel-weight-form .steel-weight-error {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.steel-weight-form .steel-weight-error {
+  color: #fff;
+  background: #842940;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.steel-weight-calculator .steel-weight-form input[aria-invalid="true"] {
+  border-color: #a92f50;
+}
+
+.steel-weight-form .steel-weight-result {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  gap: 6px 12px;
+  margin: 0;
+}
+
+.steel-weight-result dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+}
+
+.steel-weight-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
